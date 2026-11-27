@@ -8,9 +8,79 @@ pagination:
 permalink: "{{ locale.prefix }}blog/"
 ---
 {% set t = locale %}
-<div class="wrap page-intro"><a class="back-link" href="{{ t.prefix }}">← {{ t.home }}</a><h1>{{ t.blog }}</h1></div>
-<section class="wrap blog-body" aria-labelledby="notes-title"><div class="section-heading small-heading"><h2 id="notes-title">{{ t.elsewhere }}</h2><a class="text-link" href="{{ t.prefix }}feed.xml">{{ t.followRSS }} ↗</a></div>
-{% set entries = collections.publishedPosts | writingFor(t.code) %}
-{% if entries.length %}{% include "writing-list.njk" %}
-{% else %}<p class="notebook-empty">{{ t.noPosts }}</p>{% endif %}
+{% set localEssays = collections.publishedPosts | localPostsFor(t.code) %}
+{% set externalEntries = t.code | externalWritingFor %}
+
+<header class="wrap blog-masthead">
+ <a class="back-link" href="{{ t.prefix }}">← {{ t.home }}</a>
+ <div class="masthead-grid">
+  <div>
+   <div class="eyebrow"><span class="section-num" aria-hidden="true">LOG</span>{{ t.featuredEssays }} · {{ t.elsewhere }}</div>
+   <h1>{{ t.blog }}</h1>
+   <p class="masthead-lead">{{ t.blogLead }}</p>
+  </div>
+  <div class="masthead-actions">
+   <a class="button ghost" href="{{ t.prefix }}feed.xml">{{ t.followRSS }} <span aria-hidden="true">↗</span></a>
+  </div>
+ </div>
+ <div class="archive-pills" id="blog-type-filters" role="group" aria-label="{{ t.blog }}">
+  <button type="button" class="pill-btn is-active" data-blog-filter="all">{{ t.filterAll }} <span>{{ localEssays.length + externalEntries.length }}</span></button>
+  <button type="button" class="pill-btn" data-blog-filter="essays">{{ t.featuredEssays }} <span>{{ localEssays.length }}</span></button>
+  <button type="button" class="pill-btn" data-blog-filter="external">{{ t.elsewhere }} <span>{{ externalEntries.length }}</span></button>
+ </div>
+</header>
+
+<section class="wrap blog-magazine">
+ {% if localEssays.length %}
+ <div class="blog-essays-block" data-blog-group="essays">
+  {% set lead = localEssays[0] %}
+  <a class="essay-lead-hero spotlight-card" href="{{ lead.url }}">
+   {% if lead.cover %}
+   <div class="essay-lead-media">
+    <img src="{{ lead.cover }}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
+    <span class="essay-badge">LATEST · {{ t.readTime | replace('{min}', lead.readingMinutes) }}</span>
+   </div>
+   {% endif %}
+   <div class="essay-lead-copy">
+    <div class="essay-card-meta">
+     <time datetime="{{ lead.date | isoDate }}">{{ lead.date | readableDate(t.code) }}</time>
+    </div>
+    <h2>{{ lead.title }}</h2>
+    <p>{{ lead.description }}</p>
+    <span class="essay-cta">{{ t.read }} <span aria-hidden="true">→</span></span>
+   </div>
+  </a>
+
+  {% if localEssays.length > 1 %}
+  <div class="essay-cards-grid blog-secondary-grid">
+   {% for post in localEssays %}{% if loop.index > 1 %}
+   <a class="essay-feature-card spotlight-card" href="{{ post.url }}">
+    {% if post.cover %}
+    <div class="essay-card-media">
+     <img src="{{ post.cover }}" alt="" width="1200" height="675" loading="lazy" decoding="async">
+     <span class="essay-badge">{{ t.readTime | replace('{min}', post.readingMinutes) }}</span>
+    </div>
+    {% endif %}
+    <div class="essay-card-body">
+     <div class="essay-card-meta">
+      <time datetime="{{ post.date | isoDate }}">{{ post.date | readableDate(t.code) }}</time>
+     </div>
+     <h3>{{ post.title }}</h3>
+     <p>{{ post.description }}</p>
+     <span class="essay-cta">{{ t.read }} <span aria-hidden="true">→</span></span>
+    </div>
+   </a>
+   {% endif %}{% endfor %}
+  </div>
+  {% endif %}
+ </div>
+ {% endif %}
+
+ <div class="blog-external-block" data-blog-group="external">
+  <div class="section-heading small-heading">
+   <h2 id="notes-title">{{ t.elsewhere }}</h2>
+  </div>
+  {% set entries = externalEntries %}
+  {% include "writing-list.njk" %}
+ </div>
 </section>

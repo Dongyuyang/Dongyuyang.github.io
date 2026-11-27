@@ -1,11 +1,19 @@
 {% set t = locale or (lang | getLocale) %}
 {% set pageTitle = title or t[pageKey] %}
 <!doctype html>
-<html lang="{{ t.code }}">
+<html lang="{{ t.code }}" data-theme="cosmos">
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#fafaf9">
+ <meta name="theme-color" content="#07060b" id="meta-theme-color">
+ <script>
+  try {
+   const saved = localStorage.getItem('yd-cosmos-theme');
+   const mode = (saved === 'paper' || saved === 'cosmos') ? saved : 'cosmos';
+   document.documentElement.dataset.theme = mode;
+   document.getElementById('meta-theme-color')?.setAttribute('content', mode === 'cosmos' ? '#07060b' : '#f9f6f1');
+  } catch {}
+ </script>
  <title>{% if pageKey != 'home' and pageTitle %}{{ pageTitle }} — {% endif %}Yuyang Dong (David Dong)</title>
  <meta name="description" content="{{ description or t.description }}">
  <link rel="canonical" href="{{ page.url | absoluteUrl }}">
@@ -24,11 +32,19 @@
  <link rel="stylesheet" href="/assets/style.css?v={{ assetVersion }}">
  <script src="/assets/site.js?v={{ assetVersion }}" defer></script>
 </head>
-<body class="{% if isHome %}home{% endif %}">
+<body class="{% if isHome %}home{% endif %}{% if isPost %} post-page{% endif %}">
+<div class="ambient-backdrop" aria-hidden="true">
+ <canvas class="cosmos-canvas" id="cosmos-canvas"></canvas>
+ <div class="ambient-aurora"></div>
+ <div class="ambient-grid"></div>
+</div>
 <a class="skip-link" href="#main">{{ t.skip }}</a>
 <header class="site-header">
  <div class="header-inner wrap">
-  <a class="brand" href="{{ t.prefix }}" aria-label="Yuyang Dong — {{ t.home }}"><img class="brand-avatar" src="/assets/personal-avatar.png" alt="" width="40" height="40"><span>Yuyang Dong<span class="brand-alias"> (David Dong)</span></span></a>
+  <a class="brand" href="{{ t.prefix }}" aria-label="Yuyang Dong — {{ t.home }}">
+   <span class="avatar-orbit"><img class="brand-avatar" src="/assets/personal-avatar.png" alt="" width="38" height="38"></span>
+   <span>Yuyang Dong<span class="brand-alias"> · David</span></span>
+  </a>
   <nav id="main-nav" aria-label="{{ t.navigation }}">
    <a href="{{ t.prefix }}#research">{{ t.research }}</a>
    <a href="{{ t.prefix }}#vision">{{ t.vision }}</a>
@@ -36,16 +52,32 @@
    <a href="{{ t.prefix }}blog/"{% if pageKey == 'blog' or isPost %} aria-current="page"{% endif %}>{{ t.blog }}</a>
    <a href="{{ t.prefix }}#about">{{ t.about }}</a>
   </nav>
-  <nav class="language-switch" aria-label="{{ t.switchLanguage }}">
-  {% for code in ['ja','zh','en'] %}{% for alt in alternates %}{% if alt.code == code %}<a href="{{ alt.url }}" lang="{{ alt.code }}" hreflang="{{ alt.code }}" data-locale-link{% if alt.code == t.code %} aria-current="true"{% endif %}>{{ alt.language }}</a>{% endif %}{% endfor %}{% endfor %}
-  </nav>
+  <div class="header-controls">
+   <nav class="language-switch" aria-label="{{ t.switchLanguage }}">
+   {% for code in ['ja','zh','en'] %}{% for alt in alternates %}{% if alt.code == code %}<a href="{{ alt.url }}" lang="{{ alt.code }}" hreflang="{{ alt.code }}" data-locale-link{% if alt.code == t.code %} aria-current="true"{% endif %}>{{ alt.language }}</a>{% endif %}{% endfor %}{% endfor %}
+   </nav>
+   <button class="theme-toggle" type="button" id="theme-toggle" aria-label="{{ t.themeToggleLabel }}" title="{{ t.themeToggleLabel }}" data-light="{{ t.themeLight }}" data-dark="{{ t.themeDark }}">
+    <span class="theme-orb" aria-hidden="true"></span>
+    <span class="theme-text" id="theme-toggle-text">{{ t.themeLight }}</span>
+   </button>
+  </div>
   <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">{{ t.menu }} <span aria-hidden="true">+</span></button>
  </div>
 </header>
 <main id="main">{{ content | safe }}</main>
 <footer class="site-footer wrap">
- <div><a class="footer-name" href="{{ t.prefix }}">Yuyang Dong <span>(David Dong)</span></a><p>{{ t.footer }}</p></div>
- <div class="footer-links"><a href="{{ site.github }}">GitHub ↗</a><a href="{{ site.linkedin }}">LinkedIn ↗</a><a href="{{ t.prefix }}feed.xml">RSS ↗</a><span>© 2026 Yuyang Dong</span></div>
+ <div class="footer-brand-col">
+  <a class="footer-name" href="{{ t.prefix }}">Yuyang Dong <span>(David Dong)</span></a>
+  <p>{{ t.footer }} · <span class="mono-inline">35.68°N, 139.76°E</span></p>
+ </div>
+ <div class="footer-links">
+  <a href="{{ site.github }}">GitHub ↗</a>
+  <a href="{{ site.linkedin }}">LinkedIn ↗</a>
+  <a href="{{ site.dblp }}">DBLP ↗</a>
+  <a href="{{ site.x }}">X ↗</a>
+  <a href="{{ t.prefix }}feed.xml">RSS ↗</a>
+  <span>© 2026 Yuyang Dong</span>
+ </div>
 </footer>
 </body>
 </html>
