@@ -15,9 +15,7 @@ permalink: "{{ locale.prefix }}blog/"
  <a class="back-link" href="{{ t.prefix }}">← {{ t.home }}</a>
  <div class="masthead-grid">
   <div>
-   <div class="eyebrow"><span class="section-num" aria-hidden="true">LOG</span>{{ t.featuredEssays }} · {{ t.elsewhere }}</div>
    <h1>{{ t.blog }}</h1>
-   <p class="masthead-lead">{{ t.blogLead }}</p>
   </div>
   <div class="masthead-actions">
    <a class="button ghost" href="{{ t.prefix }}feed.xml">{{ t.followRSS }} <span aria-hidden="true">↗</span></a>
@@ -38,7 +36,7 @@ permalink: "{{ locale.prefix }}blog/"
    {% if lead.cover %}
    <div class="essay-lead-media">
     <img src="{{ lead.cover }}" alt="" width="1280" height="720" fetchpriority="high" decoding="async">
-    <span class="essay-badge">LATEST · {{ t.readTime | replace('{min}', lead.readingMinutes) }}</span>
+    <span class="essay-badge">{{ t.readTime | replace('{min}', lead.readingMinutes) }}</span>
    </div>
    {% endif %}
    <div class="essay-lead-copy">

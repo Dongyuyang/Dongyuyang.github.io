@@ -3,25 +3,27 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   // ==========================================================================
-  // 1. Dual Atmosphere Switcher: Deep Cosmos (宇宙, default) <-> Washi (宣纸)
+  // 1. Dual Atmosphere Switcher: Alabaster Paper (default) <-> Warm Charcoal
   // ==========================================================================
   const themeBtn = document.querySelector('#theme-toggle');
   const themeText = document.querySelector('#theme-toggle-text');
   const metaTheme = document.querySelector('#meta-theme-color');
+  const themeListeners = [];
 
   function applyTheme(mode, persist = false) {
-    const theme = mode === 'paper' ? 'paper' : 'cosmos';
+    const theme = mode === 'cosmos' ? 'cosmos' : 'paper';
     root.dataset.theme = theme;
-    if (metaTheme) metaTheme.setAttribute('content', theme === 'cosmos' ? '#07060b' : '#f9f6f1');
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'cosmos' ? '#141211' : '#faf8f5');
     if (themeBtn && themeText) {
       themeText.textContent = theme === 'cosmos' ? themeBtn.dataset.light : themeBtn.dataset.dark;
-      themeBtn.setAttribute('aria-pressed', String(theme === 'paper'));
+      themeBtn.setAttribute('aria-pressed', String(theme === 'cosmos'));
     }
     if (persist) {
-      try { localStorage.setItem('yd-cosmos-theme', theme); } catch {}
+      try { localStorage.setItem('yd-theme-v2', theme); } catch {}
     }
+    themeListeners.forEach(fn => fn(theme));
   }
-  applyTheme(root.dataset.theme || 'cosmos', false);
+  applyTheme(root.dataset.theme || 'paper', false);
   themeBtn?.addEventListener('click', () => {
     applyTheme(root.dataset.theme === 'cosmos' ? 'paper' : 'cosmos', true);
   });
@@ -65,7 +67,8 @@
 
     function drawCosmos() {
       cctx.clearRect(0, 0, cw, ch);
-      const isCosmos = root.dataset.theme !== 'paper';
+      const isCosmos = root.dataset.theme === 'cosmos';
+      if (!isCosmos) return;
       const scrollY = window.scrollY || 0;
 
       for (const s of stars) {
@@ -73,21 +76,15 @@
         const py = ((s.y * ch - scrollY * 0.12 * s.z) % ch + ch) % ch;
         const twinkle = reducedMotion.matches ? 0.75 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(tick * s.speed + s.phase));
 
-        if (isCosmos) {
-          cctx.fillStyle = s.crimson
-            ? `rgba(255, 82, 102, ${(twinkle * 0.9).toFixed(3)})`
-            : `rgba(245, 240, 237, ${(twinkle * 0.62 * s.z).toFixed(3)})`;
-        } else {
-          cctx.fillStyle = s.crimson
-            ? `rgba(210, 16, 36, ${(twinkle * 0.24).toFixed(3)})`
-            : `rgba(60, 42, 48, ${(twinkle * 0.12 * s.z).toFixed(3)})`;
-        }
+        cctx.fillStyle = s.crimson
+          ? `rgba(217, 122, 106, ${(twinkle * 0.65).toFixed(3)})`
+          : `rgba(239, 234, 230, ${(twinkle * 0.42 * s.z).toFixed(3)})`;
         cctx.beginPath();
         cctx.arc(px, py, s.r, 0, Math.PI * 2);
         cctx.fill();
       }
 
-      if (isCosmos && !reducedMotion.matches) {
+      if (!reducedMotion.matches) {
         if (!meteor && tick > nextMeteorAt) {
           meteor = {
             x: cw * (0.15 + Math.random() * 0.65),
@@ -102,29 +99,31 @@
           meteor.x += meteor.vx;
           meteor.y += meteor.vy;
           meteor.life++;
-          const alpha = Math.sin((meteor.life / meteor.maxLife) * Math.PI) * 0.75;
+          const alpha = Math.sin((meteor.life / meteor.maxLife) * Math.PI) * 0.55;
           const grad = cctx.createLinearGradient(
             meteor.x,
             meteor.y,
             meteor.x - meteor.vx * 11,
             meteor.y - meteor.vy * 11
           );
-          grad.addColorStop(0, `rgba(255, 220, 226, ${alpha.toFixed(3)})`);
-          grad.addColorStop(0.4, `rgba(255, 56, 76, ${(alpha * 0.65).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(255, 41, 62, 0)');
+          grad.addColorStop(0, `rgba(239, 234, 230, ${alpha.toFixed(3)})`);
+          grad.addColorStop(0.4, `rgba(217, 122, 106, ${(alpha * 0.55).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(217, 122, 106, 0)');
           cctx.strokeStyle = grad;
-          cctx.lineWidth = 1.4;
+          cctx.lineWidth = 1.2;
           cctx.beginPath();
           cctx.moveTo(meteor.x, meteor.y);
           cctx.lineTo(meteor.x - meteor.vx * 11, meteor.y - meteor.vy * 11);
           cctx.stroke();
           if (meteor.life >= meteor.maxLife) {
             meteor = null;
-            nextMeteorAt = tick + 320 + Math.random() * 340;
+            nextMeteorAt = tick + 360 + Math.random() * 360;
           }
         }
       }
     }
+
+    themeListeners.push(() => drawCosmos());
 
     function stepCosmos() {
       if (document.hidden || reducedMotion.matches) return;
@@ -364,11 +363,18 @@
       const scaleFactor = Math.min(width / 520, height / 400);
       const fov = 360;
 
-      // Central core glow
+      // Central core glow (theme-aware muted terracotta)
+      const isDark = root.dataset.theme === 'cosmos';
       const coreGlow = ctx.createRadialGradient(cx, cy, 2, cx, cy, 155 * scaleFactor);
-      coreGlow.addColorStop(0, 'rgba(255, 48, 70, 0.28)');
-      coreGlow.addColorStop(0.45, 'rgba(180, 18, 48, 0.09)');
-      coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      if (isDark) {
+        coreGlow.addColorStop(0, 'rgba(217, 122, 106, 0.18)');
+        coreGlow.addColorStop(0.45, 'rgba(168, 74, 59, 0.06)');
+        coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      } else {
+        coreGlow.addColorStop(0, 'rgba(168, 74, 59, 0.11)');
+        coreGlow.addColorStop(0.45, 'rgba(168, 74, 59, 0.03)');
+        coreGlow.addColorStop(1, 'rgba(250, 248, 245, 0)');
+      }
       ctx.fillStyle = coreGlow;
       ctx.fillRect(0, 0, width, height);
 
@@ -407,12 +413,11 @@
         });
       }
 
-      // Additive photonic bloom for filaments & particles
       ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      if (isDark) ctx.globalCompositeOperation = 'lighter';
 
       const maxLink = 46 * scaleFactor;
-      ctx.lineWidth = 0.85;
+      ctx.lineWidth = 0.8;
       for (let i = 0; i < N; i += 2) {
         const a = projected[i];
         for (let j = i + 1; j < N; j += 3) {
@@ -422,8 +427,10 @@
           if (Math.abs(dx) > maxLink || Math.abs(dy) > maxLink) continue;
           const d = Math.hypot(dx, dy);
           if (d < maxLink) {
-            const alpha = (1 - d / maxLink) * 0.24 * a.persp;
-            ctx.strokeStyle = `rgba(255, 58, 78, ${alpha.toFixed(3)})`;
+            const alpha = (1 - d / maxLink) * (isDark ? 0.19 : 0.16) * a.persp;
+            ctx.strokeStyle = isDark
+              ? `rgba(217, 122, 106, ${alpha.toFixed(3)})`
+              : `rgba(168, 74, 59, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
             ctx.lineTo(b.sx, b.sy);
@@ -434,21 +441,31 @@
 
       projected.sort((a, b) => b.z - a.z);
       for (const pt of projected) {
-        const depthAlpha = Math.max(0.18, Math.min(1, pt.persp * 1.15));
-        const r = (pt.core ? 2.6 : (pt.hot ? 2.2 : 1.35)) * pt.persp;
+        const depthAlpha = Math.max(0.18, Math.min(1, pt.persp * 1.1));
+        const r = (pt.core ? 2.4 : (pt.hot ? 2.0 : 1.3)) * pt.persp;
 
         if (pt.hot || pt.core) {
-          ctx.fillStyle = `rgba(255, 46, 68, ${(depthAlpha * 0.26).toFixed(3)})`;
+          ctx.fillStyle = isDark
+            ? `rgba(217, 122, 106, ${(depthAlpha * 0.18).toFixed(3)})`
+            : `rgba(168, 74, 59, ${(depthAlpha * 0.12).toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(pt.sx, pt.sy, r * 3.1, 0, Math.PI * 2);
+          ctx.arc(pt.sx, pt.sy, r * 2.8, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        ctx.fillStyle = pt.core
-          ? `rgba(255, 232, 218, ${depthAlpha.toFixed(3)})`
-          : (pt.hot
-            ? `rgba(255, 86, 104, ${depthAlpha.toFixed(3)})`
-            : `rgba(235, 224, 232, ${(depthAlpha * 0.7).toFixed(3)})`);
+        if (isDark) {
+          ctx.fillStyle = pt.core
+            ? `rgba(239, 234, 230, ${depthAlpha.toFixed(3)})`
+            : (pt.hot
+              ? `rgba(217, 122, 106, ${depthAlpha.toFixed(3)})`
+              : `rgba(186, 174, 168, ${(depthAlpha * 0.6).toFixed(3)})`);
+        } else {
+          ctx.fillStyle = pt.core
+            ? `rgba(168, 74, 59, ${(depthAlpha * 0.9).toFixed(3)})`
+            : (pt.hot
+              ? `rgba(168, 74, 59, ${(depthAlpha * 0.72).toFixed(3)})`
+              : `rgba(110, 99, 94, ${(depthAlpha * 0.5).toFixed(3)})`);
+        }
         ctx.beginPath();
         ctx.arc(pt.sx, pt.sy, r, 0, Math.PI * 2);
         ctx.fill();
@@ -457,6 +474,7 @@
     }
 
     renderStaticUniverse = () => drawUniverse(0, true);
+    themeListeners.push(() => { if (reducedMotion.matches) drawUniverse(0, true); });
 
     function loop() {
       if (!visible || reducedMotion.matches) {

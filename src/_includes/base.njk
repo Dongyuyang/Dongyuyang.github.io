@@ -1,17 +1,17 @@
 {% set t = locale or (lang | getLocale) %}
 {% set pageTitle = title or t[pageKey] %}
 <!doctype html>
-<html lang="{{ t.code }}" data-theme="cosmos">
+<html lang="{{ t.code }}" data-theme="paper">
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#07060b" id="meta-theme-color">
+ <meta name="theme-color" content="#faf8f5" id="meta-theme-color">
  <script>
   try {
-   const saved = localStorage.getItem('yd-cosmos-theme');
-   const mode = (saved === 'paper' || saved === 'cosmos') ? saved : 'cosmos';
+   const saved = localStorage.getItem('yd-theme-v2');
+   const mode = (saved === 'paper' || saved === 'cosmos') ? saved : 'paper';
    document.documentElement.dataset.theme = mode;
-   document.getElementById('meta-theme-color')?.setAttribute('content', mode === 'cosmos' ? '#07060b' : '#f9f6f1');
+   document.getElementById('meta-theme-color')?.setAttribute('content', mode === 'cosmos' ? '#141211' : '#faf8f5');
   } catch {}
  </script>
  <title>{% if pageKey != 'home' and pageTitle %}{{ pageTitle }} — {% endif %}Yuyang Dong (David Dong)</title>
@@ -58,7 +58,7 @@
    </nav>
    <button class="theme-toggle" type="button" id="theme-toggle" aria-label="{{ t.themeToggleLabel }}" title="{{ t.themeToggleLabel }}" data-light="{{ t.themeLight }}" data-dark="{{ t.themeDark }}">
     <span class="theme-orb" aria-hidden="true"></span>
-    <span class="theme-text" id="theme-toggle-text">{{ t.themeLight }}</span>
+    <span class="theme-text" id="theme-toggle-text">{{ t.themeDark }}</span>
    </button>
   </div>
   <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">{{ t.menu }} <span aria-hidden="true">+</span></button>
@@ -68,7 +68,7 @@
 <footer class="site-footer wrap">
  <div class="footer-brand-col">
   <a class="footer-name" href="{{ t.prefix }}">Yuyang Dong <span>(David Dong)</span></a>
-  <p>{{ t.footer }} · <span class="mono-inline">35.68°N, 139.76°E</span></p>
+  <p>{{ t.footer }}</p>
  </div>
  <div class="footer-links">
   <a href="{{ site.github }}">GitHub ↗</a>
