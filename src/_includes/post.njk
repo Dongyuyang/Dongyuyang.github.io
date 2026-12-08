@@ -27,7 +27,7 @@ pageKey: post
    <span aria-hidden="true">·</span>
    <span>{{ t.readTime | replace('{min}', mins) }}</span>
    <span aria-hidden="true">·</span>
-   <span class="post-views" data-view-count data-unavailable="{{ t.viewCountUnavailable }}">{{ t.viewCountLabel }} <span id="busuanzi_value_page_pv" role="status" aria-live="polite">—</span></span>
+   <span class="post-views" data-view-count data-base-views="{{ baseViews or 0 }}" data-unavailable="{{ t.viewCountUnavailable }}">{{ t.viewCountLabel }} <span id="busuanzi_value_page_pv" role="status" aria-live="polite">—</span></span>
   </div>
 
   <h1>{{ title }}</h1>

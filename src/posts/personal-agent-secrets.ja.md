@@ -5,6 +5,7 @@ date: 2026-10-31
 lang: ja
 translationKey: personal-agent-secrets
 socialImage: /assets/blog/personal-agent-secrets/cover.jpg
+baseViews: 319
 draft: false
 ---
 

@@ -5,6 +5,7 @@ date: 2026-10-12
 lang: zh
 translationKey: ai-keeps-getting-better
 socialImage: /assets/blog/ai-keeps-getting-better/cover.jpg
+baseViews: 538
 draft: false
 ---
 

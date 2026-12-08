@@ -661,30 +661,45 @@
   }
 
   const viewCount = document.querySelector('[data-view-count]');
-  if (viewCount && location.hostname === 'dongyuyang.github.io') {
+  if (viewCount) {
     const value = document.querySelector('#busuanzi_value_page_pv');
-    const counter = document.createElement('script');
-    let finished = false;
-    const unavailable = () => {
-      if (finished) return;
-      value.textContent = viewCount.dataset.unavailable;
-      viewCount.dataset.state = 'unavailable';
-    };
-    const observer = new MutationObserver(() => {
-      const raw = value.textContent.trim();
-      if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) return;
-      finished = true;
-      clearTimeout(timeout);
-      observer.disconnect();
-      value.textContent = Number(raw).toLocaleString(document.documentElement.lang);
+    const baseViews = Math.max(0, Number(viewCount.dataset.baseViews) || 0);
+    const formatViews = (n) => Number(n).toLocaleString(document.documentElement.lang);
+
+    if (location.hostname === 'dongyuyang.github.io') {
+      const counter = document.createElement('script');
+      let finished = false;
+      const unavailable = () => {
+        if (finished) return;
+        finished = true;
+        observer.disconnect();
+        if (baseViews > 0) {
+          value.textContent = formatViews(baseViews);
+          viewCount.dataset.state = 'ready';
+        } else {
+          value.textContent = viewCount.dataset.unavailable;
+          viewCount.dataset.state = 'unavailable';
+        }
+      };
+      const observer = new MutationObserver(() => {
+        const raw = value.textContent.trim();
+        if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw))) return;
+        finished = true;
+        clearTimeout(timeout);
+        observer.disconnect();
+        value.textContent = formatViews(baseViews + Number(raw));
+        viewCount.dataset.state = 'ready';
+      });
+      observer.observe(value, { childList: true, subtree: true, characterData: true });
+      const timeout = setTimeout(unavailable, 10000);
+      counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+      counter.async = true;
+      counter.onerror = unavailable;
+      document.head.append(counter);
+    } else if (baseViews > 0 && value) {
+      value.textContent = formatViews(baseViews);
       viewCount.dataset.state = 'ready';
-    });
-    observer.observe(value, { childList: true, subtree: true, characterData: true });
-    const timeout = setTimeout(unavailable, 10000);
-    counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
-    counter.async = true;
-    counter.onerror = unavailable;
-    document.head.append(counter);
+    }
   }
 
   const progress = document.querySelector('#reading-progress');

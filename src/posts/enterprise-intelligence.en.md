@@ -5,6 +5,7 @@ date: 2026-12-08
 lang: en
 translationKey: enterprise-intelligence
 socialImage: /assets/blog/enterprise-intelligence/cover.jpg
+baseViews: 241
 draft: false
 ---
 
