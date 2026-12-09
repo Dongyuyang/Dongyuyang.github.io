@@ -1322,7 +1322,7 @@ strong {
 
 .essay-lead-hero {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   border-radius: 22px;
   margin-bottom: 28px;
   color: inherit;
@@ -1333,17 +1333,18 @@ strong {
   color: inherit;
 }
 
-.essay-lead-Hero .essay-lead-media {
-  border-bottom: 0;
-}
-
 .essay-lead-media {
+  aspect-ratio: auto;
   border-bottom: 0;
   border-right: 1px solid var(--line);
+  width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 320px;
 }
 
 .essay-lead-copy {
+  min-width: 0;
   padding: 40px;
   display: flex;
   flex-direction: column;
@@ -2091,6 +2092,9 @@ a.writing-row:hover > span:last-child {
     grid-template-columns: 1fr;
   }
   .essay-lead-media {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    min-height: 0;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
