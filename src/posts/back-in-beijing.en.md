@@ -104,13 +104,31 @@ Back then I'd say, "I'm going home," and off I'd go. Then we'd move, and after a
 
 Now I can go back to Beijing once and go home several times.
 
-## All those trips out of Wudaokou
+## Where did you go to college?
 
 <img src="/assets/blog/back-in-beijing/05-ride.webp" alt="A college student sits by the window with his backpack hugged to his chest, a slight smile on his face as the streets of Beijing slip by." width="1672" height="941" loading="lazy" decoding="async">
 
-My university was in Wudaokou.
+I quite like answering that question.
 
-I have so many good memories of Wudaokou. Funny, though, when I stopped to think about it just now, the first thing I remembered was all the trips I took out of Wudaokou.
+"Wudaokou."
+
+My university is actually in Liudaokou, not far from Wudaokou.
+
+So why do I always say Wudaokou?
+
+Back then, if I took the subway back to campus, I had to get off at Wudaokou. I hear Liudaokou has a stop of its own now.
+
+Of course, that only explains why I got off at Wudaokou.
+
+There are several very famous universities in and around Wudaokou. Mine wasn't one of them.
+
+Still, it sounds pretty impressive to say, "I went to college in Wudaokou."
+
+And if they follow up with "Oh, which university in Wudaokou?"
+
+Well, now we're getting a little too specific.
+
+I really do have a lot of good memories of Wudaokou. Funny, though, when I stopped to think about it just now, the first thing I remembered was all the trips I took out of Wudaokou.
 
 What I said earlier about sticking to a tiny corner of Beijing was probably only true up until I finished high school.
 
